@@ -1,0 +1,262 @@
+﻿@model FoodItem
+
+<div class="food-detail-container">
+    <div class="container">
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Food")">Menu</a></li>
+                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+
+        <div class="food-detail-card shadow-sm">
+            <div class="row">
+                <!-- Food Image -->
+                <div class="col-lg-6">
+                    <div class="food-image-container">
+                        <img src="/@Model.ImagePath" alt="@Model.Name" class="img-fluid rounded-lg food-image">
+                        @if (!Model.IsAvailable)
+                        {
+                            <div class="availability-badge">Currently Unavailable</div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Food Details -->
+                <div class="col-lg-6">
+                    <div class="food-details">
+                        <h1 class="food-title">@Model.Name</h1>
+
+                        <div class="price-section">
+                            <span class="price">@Model.Price.ToString("N0") VND</span>
+                            @if (Model.Category != null)
+                            {
+                                <span class="category-badge">@Model.Category.Name</span>
+                            }
+                        </div>
+
+                        <div class="description-section">
+                            <h3>Description</h3>
+                            <p>@Model.Description</p>
+                        </div>
+
+                        <div class="meta-info">
+                            <div class="meta-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Added on @Model.CreatedDate.ToString("MMMM dd, yyyy")</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fas fa-check-circle"></i>
+                                <span>@(Model.IsAvailable ? "In Stock" : "Out of Stock")</span>
+                            </div>
+                        </div>
+
+                        @if ( Model.IsAvailable)
+                        {
+                            <form asp-action="AddToCart" asp-controller="Cart" method="post" class="add-to-cart-form">
+                                <input type="hidden" name="FoodItemId" value="@Model.FoodItemID" />
+
+                                <div class="quantity-selector">
+                                    <label for="Quantity">Quantity:</label>
+                                    <div class="input-group">
+                                        <button type="button" class="btn btn-outline-secondary quantity-btn minus">-</button>
+                                        <input type="number" name="Quantity" id="Quantity"
+                                               class="form-control quantity-input" min="1" value="1" required />
+                                        <button type="button" class="btn btn-outline-secondary quantity-btn plus">+</button>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-add-to-cart">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </button>
+                            </form>
+                        }
+                        else if (!Model.IsAvailable)
+                        {
+                            <div class="alert alert-warning mt-3">
+                                This item is currently unavailable for ordering.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Index", "Food")" class="btn btn-outline-secondary btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Menu
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .food-detail-container {
+        padding: 40px 0;
+    }
+
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+
+    .food-detail-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        padding: 20px;
+    }
+
+    .food-image-container {
+        position: relative;
+        height: 100%;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .food-image {
+        max-height: 400px;
+        object-fit: contain;
+    }
+
+    .availability-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .food-details {
+        padding: 20px;
+        height: 100%;
+    }
+
+    .food-title {
+        font-weight: 700;
+        color: #343a40;
+        margin-bottom: 15px;
+    }
+
+    .price-section {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .price {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #28a745;
+        margin-right: 15px;
+    }
+
+    .category-badge {
+        background: #ffc107;
+        color: #343a40;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .description-section {
+        margin-bottom: 25px;
+    }
+
+        .description-section h3 {
+            font-size: 1.2rem;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+    .meta-info {
+        margin-bottom: 25px;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+        color: #6c757d;
+    }
+
+        .meta-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+    .add-to-cart-form {
+        margin-top: 30px;
+    }
+
+    .quantity-selector {
+        margin-bottom: 20px;
+    }
+
+        .quantity-selector label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+    .input-group {
+        width: 150px;
+    }
+
+    .quantity-input {
+        text-align: center;
+    }
+
+    .quantity-btn {
+        width: 40px;
+    }
+
+    .btn-add-to-cart {
+        padding: 10px 25px;
+        font-weight: 500;
+    }
+
+    .btn-back {
+        padding: 8px 25px;
+    }
+
+    @@media (max-width: 767.98px) {
+        .food-image-container {
+            min-height: 200px;
+            margin-bottom: 20px;
+        }
+
+        .food-title {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+
+<script>
+    // Quantity selector buttons
+    document.querySelector('.quantity-btn.minus').addEventListener('click', function() {
+        const input = document.querySelector('.quantity-input');
+        if (parseInt(input.value) > 1) {
+            input.value = parseInt(input.value) - 1;
+        }
+    });
+
+    document.querySelector('.quantity-btn.plus').addEventListener('click', function() {
+        const input = document.querySelector('.quantity-input');
+        input.value = parseInt(input.value) + 1;
+    });
+</script>

@@ -1,0 +1,352 @@
+﻿@model Cart
+
+<div class="cart-container">
+    <div class="container">
+        <!-- Cart Header -->
+        <div class="cart-header text-center mb-4">
+            <h1 class="cart-title">Your Shopping Cart</h1>
+            <p class="cart-subtitle">Review and manage your items</p>
+        </div>
+
+        @if (Model.CartItems == null || !Model.CartItems.Any())
+        {
+            <div class="empty-cart text-center">
+                <div class="empty-cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <h3>Your cart is empty</h3>
+                <p>Looks like you haven't added anything to your cart yet</p>
+                <a href="@Url.Action("Index", "Food")" class="btn btn-primary">
+                    <i class="fas fa-utensils"></i> Start Shopping
+                </a>
+            </div>
+        }
+        else
+        {
+            <!-- Cart Items -->
+            <div class="cart-items">
+                <div class="table-responsive">
+                    <table class="table cart-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Item</th>
+                                <th>Details</th>
+                                <th class="text-center">Price</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-right">Subtotal</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.CartItems)
+                            {
+                                <tr class="cart-item">
+                                    <!-- Item Image -->
+                                    <td>
+                                        @if (item.FoodItem != null)
+                                        {
+                                            <img src="@Url.Content(item.FoodItem.ImagePath)" alt="@item.FoodItem.Name"
+                                                 class="img-thumbnail cart-item-image">
+                                        }
+                                        else if (item.Combo != null)
+                                        {
+                                            <img src="@Url.Content(item.Combo.ImagePath)" alt="@item.Combo.Name"
+                                                 class="img-thumbnail cart-item-image">
+                                        }
+                                    </td>
+
+                                    <!-- Item Details -->
+                                    <td>
+                                        <div class="cart-item-details">
+                                            <h5 class="item-name">
+                                                @(item.FoodItem?.Name ?? item.Combo?.Name)
+                                            </h5>
+                                            <p class="item-description text-muted small">
+                                                @(item.FoodItem?.Description ?? item.Combo?.Description)
+                                            </p>
+                                            @if (item.Combo != null)
+                                            {
+                                                <span class="badge badge-info">Combo</span>
+                                            }
+                                        </div>
+                                    </td>
+
+                                    <!-- Price -->
+                                    <td class="text-center">
+                                        @item.Price.ToString("N0") VND
+                                    </td>
+
+                                    <!-- Quantity -->
+                                    <td class="text-center">
+                                        <form asp-action="UpdateQuantity" asp-controller="Cart" method="post" class="quantity-form">
+                                            <input type="hidden" name="CartItemID" value="@item.CartItemID" />
+                                            <div class="input-group input-group-sm quantity-control-group">
+                                                <button type="button" class="btn btn-outline-secondary quantity-btn minus">-</button>
+                                                <input type="number" name="Quantity" value="@item.Quantity" min="1"
+                                                       class="form-control quantity-input text-center" />
+                                                <button type="button" class="btn btn-outline-secondary quantity-btn plus">+</button>
+                                                <button type="submit" class="btn btn-primary btn-update">Update</button>
+                                            </div>
+                                        </form>
+                                    </td>
+
+                                    <!-- Subtotal -->
+                                    <td class="text-right">
+                                        @((item.Price * item.Quantity).ToString("N0")) VND
+                                    </td>
+
+                                    <!-- Remove -->
+                                    <td>
+                                        <form asp-action="Remove" asp-controller="Cart" method="post"
+                                              data-confirm="Are you sure you want to remove this item?">
+                                            <input type="hidden" name="CartItemID" value="@item.CartItemID" />
+                                            <button type="submit" class="btn btn-sm btn-remove">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <div class="col-md-12">
+                        <div class="cart-totals">
+                            <div class="total-row grand-total">
+                                <span></span>
+                                <span>Total: @Model.CartItems.Sum(ci => ci.Price * ci.Quantity).ToString("N0") VND</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Actions -->
+                <div class="cart-actions mt-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="@Url.Action("Index", "Food")" class="btn btn-outline-secondary">
+                                <i class="fas fa-chevron-left"></i> Continue Shopping
+                            </a>
+                        </div>
+                        <div class="col-md-6 text-right">
+                            <form action="@Url.Action("Order", "Order")" method="post"
+                                  data-confirm="Proceed to checkout?">
+                                <button type="submit" class="btn btn-primary btn-checkout">
+                                    <i class="fas fa-credit-card"></i> Proceed to Checkout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle all minus buttons
+        document.querySelectorAll('.quantity-btn.minus').forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.closest('.input-group').querySelector('.quantity-input');
+                if (parseInt(input.value) > 1) {
+                    input.value = parseInt(input.value) - 1;
+                }
+            });
+        });
+
+        // Handle all plus buttons
+        document.querySelectorAll('.quantity-btn.plus').forEach(button => {
+            button.addEventListener('click', function() {
+                const input = this.closest('.input-group').querySelector('.quantity-input');
+                input.value = parseInt(input.value) + 1;
+            });
+        });
+
+     
+    });
+</script>
+
+<style>
+    .cart-container {
+        padding: 40px 0;
+        background-color: #f8f9fa;
+        min-height: calc(100vh - 150px);
+    }
+
+    .cart-header {
+        padding: 20px 0;
+    }
+
+    .cart-title {
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .cart-subtitle {
+        color: #6c757d;
+    }
+
+    .empty-cart {
+        padding: 40px 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .empty-cart-icon {
+        font-size: 4rem;
+        color: #adb5bd;
+        margin-bottom: 20px;
+    }
+
+    .empty-cart h3 {
+        color: #343a40;
+        margin-bottom: 10px;
+    }
+
+    .empty-cart p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    .cart-table {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+        .cart-table thead {
+            background-color: #f8f9fa;
+        }
+
+        .cart-table th {
+            border-top: none;
+            font-weight: 600;
+            color: #495057;
+        }
+
+    .cart-item {
+        vertical-align: middle;
+    }
+
+    .cart-item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+    }
+
+    .item-name {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .item-description {
+        margin-bottom: 5px;
+    }
+
+    /* Quantity controls - updated styles */
+    .quantity-control-group {
+        flex-wrap: nowrap;
+        width: auto;
+        display: inline-flex;
+    }
+
+    .quantity-input {
+        width: 50px;
+        text-align: center;
+        padding: 0.25rem;
+    }
+
+    .quantity-btn, .btn-update {
+        height: 31px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .quantity-btn {
+        width: 31px;
+    }
+
+    .btn-update {
+        white-space: nowrap;
+        margin-left: 5px;
+    }
+
+    /* Make sure input group elements align properly */
+    .input-group-sm > .form-control,
+    .input-group-sm > .input-group-prepend > .btn,
+    .input-group-sm > .input-group-append > .btn {
+        height: 31px;
+        line-height: 1;
+    }
+
+    .btn-update {
+        height: 31px;
+        padding: 0.25rem 0.75rem;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .input-group-sm > .form-control,
+    .input-group-sm > .btn {
+        height: 31px;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .cart-summary {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .cart-totals {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .grand-total {
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    .btn-checkout {
+        padding: 10px 30px;
+        font-weight: 500;
+    }
+
+    @@media (max-width: 767.98px) {
+        .cart-item-details {
+            max-width: 150px;
+        }
+
+        .quantity-controls {
+            flex-wrap: wrap;
+        }
+
+        .quantity-form {
+            max-width: 100%;
+        }
+
+        .cart-actions .btn {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+
+ 
+</style>

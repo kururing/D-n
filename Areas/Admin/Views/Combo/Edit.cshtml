@@ -1,0 +1,206 @@
+﻿@using NET1041_ASM.Models
+@model Combo
+
+@{
+    // Safe null handling for all collections
+    var foodItems = ViewBag.FoodItems as List<FoodItem> ?? new List<FoodItem>();
+    var comboFoodItems = Model.ComboFoodItems ?? new List<ComboFoodItem>();
+    var currentImagePath = !string.IsNullOrEmpty(Model.ImagePath) ? Model.ImagePath : "img/default-combo.png";
+}
+
+<div class="container-xxl flex-grow-1 container-p-y">
+    <h4 class="fw-bold py-3 mb-4">
+        <span class="text-muted fw-light">Admin/</span> Combo Management
+    </h4>
+
+    <div class="card">
+        <h5 class="card-header">Edit Combo</h5>
+        <div class="card-body">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            <form asp-area="Admin" asp-action="Edit" asp-controller="Combo" method="post" enctype="multipart/form-data">
+                <input type="hidden" asp-for="ComboID" />
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter combo name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter description"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Price" class="form-label"></label>
+                    <input asp-for="Price" type="number" step="0.01" class="form-control" placeholder="Enter price" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Current Image</label>
+                    <div>
+                        <img src="/@currentImagePath" alt="Combo Image" class="img-fluid rounded" style="max-height: 150px;" />
+                        <p class="mt-2">Current: @System.IO.Path.GetFileName(currentImagePath)</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="ImageFile" class="form-label">Upload New Image</label>
+                    <input type="file" class="form-control" id="ImageFile" name="imageFile" accept="image/*" />
+                    <small class="form-text text-muted">Leave empty to keep current image</small>
+                </div>
+
+                <!-- Food Items Selection -->
+                <div class="mb-3" style="max-height: 500px; overflow-y: auto;">
+                    <label class="form-label">Select Foods for Combo</label>
+                    <div class="mb-3">
+                        <label class="form-label">Total Price of Selected Foods</label>
+                        <input type="text" id="TotalPrice" class="form-control" value="0 VND" readonly />
+                    </div>
+
+                    @if (!foodItems.Any())
+                    {
+                        <div class="alert alert-warning">No food items available</div>
+                    }
+                    else
+                    {
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Select</th>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < foodItems.Count; i++)
+                                {
+                                    var food = foodItems[i];
+                                    var isSelected = comboFoodItems.Any(cf => cf?.FoodItemID == food?.FoodItemID);
+                                    var selectedItem = isSelected ? comboFoodItems.FirstOrDefault(cf => cf?.FoodItemID == food?.FoodItemID) : null;
+                                    var quantity = selectedItem?.Quantity ?? 1;
+
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox"
+                                                   class="food-checkbox"
+                                                   data-price="@(food?.Price ?? 0)"
+                                                   onchange="toggleQuantity(this)"
+                                                   @(isSelected ? "checked" : "") />
+                                            <input type="hidden"
+                                                   name="ComboFoodItems[@i].FoodItemID"
+                                                   value="@food?.FoodItemID" />
+                                        </td>
+                                        <td>
+                                            <img src="/@(food?.ImagePath ?? "img/default-food.png")"
+                                                 alt="Food Image"
+                                                 class="rounded"
+                                                 style="width: 50px; height: 50px;" />
+                                        </td>
+                                        <td>@food?.Name</td>
+                                        <td>@(food?.Category?.Name ?? "N/A")</td>
+                                        <td>@((food?.Price ?? 0).ToString("N0")) VND</td>
+                                        <td>
+                                            <input type="number"
+                                                   name="ComboFoodItems[@i].Quantity"
+                                                   class="form-control quantity-input"
+                                                   min="1"
+                                                   value="@quantity"
+                                                   @(isSelected ? "" : "disabled") />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="IsAvailable" value="true" />
+                        <label class="form-check-label">Active</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" asp-for="IsAvailable" value="false" />
+                        <label class="form-check-label">Inactive</label>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-primary me-2">Save Changes</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleQuantity(checkbox) {
+            const row = checkbox.closest('tr');
+            const quantityInput = row.querySelector('.quantity-input');
+            quantityInput.disabled = !checkbox.checked;
+
+            if (!checkbox.checked) {
+                quantityInput.value = '';
+            }
+
+            updateTotalPrice();
+        }
+
+        function updateTotalPrice() {
+            let total = 0;
+
+            document.querySelectorAll('.food-checkbox:checked').forEach(checkbox => {
+                const row = checkbox.closest('tr');
+                const price = parseFloat(checkbox.dataset.price) || 0;
+                const quantity = parseFloat(row.querySelector('.quantity-input').value) || 0;
+                total += price * quantity;
+            });
+
+            document.getElementById('TotalPrice').value = total.toLocaleString('vi-VN') + " VND";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize total price
+            updateTotalPrice();
+
+            // Attach events to all quantity inputs
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('input', updateTotalPrice);
+            });
+
+            // Form submission validation
+            document.querySelector('form').addEventListener('submit', function(e) {
+                const checkedItems = document.querySelectorAll('.food-checkbox:checked');
+                if (checkedItems.length < 2) {
+                    e.preventDefault();
+                    alert('Please select at least 2 food items for the combo.');
+                    return false;
+                }
+
+                return true;
+            });
+        });
+    </script>
+}

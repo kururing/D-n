@@ -1,0 +1,207 @@
+﻿@model NET1041_ASM.Models.User
+
+@{
+    ViewData["Title"] = "Đăng Ký";
+    ViewData["PageTitle"] = "Tạo Tài Khoản Mới";
+}
+
+<div class="contact">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2>Đăng Ký Tài Khoản</h2>
+            <p class="text-muted">Tham gia cùng Nhà Hàng Quê Hương</p>
+        </div>
+        <div class="row contact-form">
+            <div class="col-md-8 offset-md-2 col-lg-6 offset-lg-3">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+                <form asp-action="Register" method="post" id="registerForm">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <!-- Username Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="Username" class="form-label">Tên đăng nhập</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-user text-muted"></i>
+                            </span>
+                            <input asp-for="Username" class="form-control" placeholder="Nhập tên đăng nhập" />
+                        </div>
+                        <span asp-validation-for="Username" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="Password" class="form-label">Mật khẩu</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-lock text-muted"></i>
+                            </span>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="Nhập mật khẩu" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-envelope text-muted"></i>
+                            </span>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Nhập email" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Phone Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="Phone" class="form-label">Số điện thoại</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-phone text-muted"></i>
+                            </span>
+                            <input asp-for="Phone" type="tel" class="form-control" placeholder="Nhập số điện thoại" />
+                        </div>
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Date of Birth Field -->
+                    <div class="form-group mb-4">
+                        <label asp-for="DateOfBirth" class="form-label">Ngày sinh</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="fas fa-calendar-alt text-muted"></i>
+                            </span>
+                            <input asp-for="DateOfBirth" type="date" class="form-control" />
+                        </div>
+                        <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="form-group text-center mt-5">
+                        <button class="btn btn-primary btn-lg px-5" type="submit"
+                                style="background-color: #8B4513; border-color: #8B4513;">
+                            <i class="fas fa-user-plus mr-2"></i> Đăng Ký
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted">
+                        Đã có tài khoản?
+                        <a asp-action="Login" class="text-primary">Đăng nhập ngay</a>
+                    </p>
+                    <a asp-action="Index" asp-controller="Food" class="btn btn-outline-secondary mt-2">
+                        <i class="fas fa-home mr-2"></i> Về trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact {
+        padding: 60px 0;
+        background-color: #FFF9F0;
+    }
+
+    .section-header h2 {
+        font-family: 'Noto Serif JP', serif;
+        color: #8B4513;
+        margin-bottom: 10px;
+    }
+
+    .section-header p {
+        color: #A0522D;
+        font-weight: 500;
+    }
+
+    .contact-form {
+        background: white;
+        padding: 40px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #5D4037;
+    }
+
+    .form-control {
+        height: 50px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+    }
+
+        .form-control:focus {
+            border-color: #CD853F;
+            box-shadow: 0 0 0 0.2rem rgba(139, 69, 19, 0.25);
+        }
+
+    .input-group-text {
+        border-right: none;
+        background-color: white !important;
+    }
+
+    .btn-primary {
+        background-color: #8B4513;
+        border-color: #8B4513;
+        padding: 12px 30px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+        .btn-primary:hover {
+            background-color: #A0522D;
+            border-color: #A0522D;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    .text-primary {
+        color: #8B4513 !important;
+    }
+
+    a.text-primary:hover {
+        color: #A0522D !important;
+        text-decoration: underline;
+    }
+
+    /* Date input customization */
+    input[type="date"] {
+        position: relative;
+    }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: auto;
+            height: auto;
+            color: transparent;
+            background: transparent;
+        }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

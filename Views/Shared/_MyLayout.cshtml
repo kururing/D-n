@@ -1,0 +1,313 @@
+﻿@using NET1041_ASM.Services
+@inject ICartService _cartService
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Nhà Hàng Quê Hương - Ẩm Thực Truyền Thống</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Nhà hàng quê hương, ẩm thực Việt, món ngon truyền thống">
+    <meta name="description" content="Nhà hàng Quê Hương - Nơi lưu giữ hương vị quê nhà">
+
+    <link rel="icon" href="~/img/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Vendor Styles -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css">
+    <link rel="stylesheet" href="~/lib/animate/animate.min.css">
+    <link rel="stylesheet" href="~/lib/owlcarousel/assets/owl.carousel.min.css">
+
+    <!-- Main Styles -->
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #A0522D;
+            --accent-color: #CD853F;
+            --light-color: #F5F5DC;
+            --dark-color: #5D4037;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFF9F0;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-family: 'Noto Serif JP', serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--light-color) !important;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+            .navbar-brand span {
+                color: var(--accent-color);
+            }
+
+        .nav-link {
+            color: var(--light-color) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.3s ease;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                color: var(--accent-color) !important;
+                transform: translateY(-2px);
+            }
+
+        .page-header {
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://mia.vn/media/uploads/blog-du-lich/danh-sach-nha-hang-ngon-ha-noi-02-1703062323.jpg');
+            background-size: cover;
+            background-position: center;
+            font-weight: bold;
+            color: white;
+            padding: 5rem 0;
+            margin-bottom: 2rem;
+        }
+
+            .page-header h2 {
+                font-family: 'Noto Serif JP', serif;
+                font-size: 2.5rem;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            }
+
+        .footer {
+            background-color: var(--dark-color);
+            color: var(--light-color);
+            padding: 3rem 0 1rem;
+        }
+
+            .footer h2 {
+                color: var(--accent-color);
+                font-family: 'Noto Serif JP', serif;
+                margin-bottom: 1.5rem;
+                font-size: 1.5rem;
+            }
+
+            .footer a {
+                color: var(--light-color);
+                transition: all 0.3s ease;
+                display: block;
+                margin-bottom: 0.5rem;
+            }
+
+                .footer a:hover {
+                    color: var(--accent-color);
+                    text-decoration: none;
+                    transform: translateX(5px);
+                }
+
+        .footer-social a {
+            display: inline-block;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .custom-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+            .custom-btn:hover {
+                background-color: var(--secondary-color);
+                transform: translateY(-3px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        /* Cart notification */
+        .nav-link[href*="Cart"] {
+            position: relative;
+        }
+
+            .nav-link[href*="Cart"]::after {
+                content: attr(data-count);
+                position: absolute;
+                top: -5px;
+                right: -5px;
+                background-color: var(--accent-color);
+                color: white;
+                border-radius: 50%;
+                width: 20px;
+                height: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.7rem;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a href="@Url.Action("Index", "Food")" class="navbar-brand">Quê <span>Hương</span></a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div id="navbarCollapse" class="collapse navbar-collapse justify-content-between">
+                <div class="navbar-nav ml-auto">
+                    <a href="@Url.Action("Index", "Food")" class="nav-item nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Food" ? "active" : "")">Món Ăn</a>
+                    <a href="@Url.Action("Index", "Combo")" class="nav-item nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Combo" ? "active" : "")">Combo</a>
+
+                    @{
+                        var userRole = HttpContextAccessor.HttpContext.Session.GetString("UserRole");
+                    }
+
+                    @if (userRole == null)
+                    {
+                        <a href="@Url.Action("Register", "Account")" class="nav-item nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Register" ? "active" : "")">Đăng Ký</a>
+                        <a href="@Url.Action("Login", "Account")" class="nav-item nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Login" ? "active" : "")">Đăng Nhập</a>
+                    }
+                    else if (userRole == "customer")
+                    {
+                        var userId = HttpContextAccessor.HttpContext.Session.GetString("UserID");
+                        var cart = _cartService.GetByUserID(int.Parse(userId));
+                        var cartItems = cart.CartItems;
+                        var cartItemCount = cartItems.Sum(i => i.Quantity);
+
+                        <a href="@Url.Action("Profile", "Customer")" class="nav-item nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Profile" ? "active" : "")">Hồ Sơ</a>
+                        <a href="@Url.Action("History", "Order")" class="nav-item nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "OrderHistory" ? "active" : "")">Lịch Sử</a>
+                        <a href="@Url.Action("Index", "Cart")" class="nav-item nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Cart" ? "active" : "")" data-count="@cartItemCount">Giỏ Hàng</a>
+                        <a href="@Url.Action("Logout", "Account")" class="nav-item nav-link">Đăng Xuất</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+    <!-- /Navigation -->
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2>@ViewData["PageTitle"]</h2>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- /Page Header -->
+    <!-- Main Content -->
+    <main role="main" class="mb-5">
+        <div class="container">
+            @RenderBody()
+        </div>
+    </main>
+    <!-- /Main Content -->
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <!-- Contact Info -->
+                <div class="col-lg-7">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h2>Địa Chỉ</h2>
+                            <p><i class="fa fa-map-marker-alt"></i> 123 Đường Quê Hương, Hà Nội</p>
+                            <p><i class="fa fa-phone-alt"></i> +84 123 456 789</p>
+                            <p><i class="fa fa-envelope"></i> info@nhahangquehuong.com</p>
+                            <div class="footer-social">
+                                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                <a href="#"><i class="fab fa-instagram"></i></a>
+                                <a href="#"><i class="fab fa-youtube"></i></a>
+                                <a href="#"><i class="fab fa-tiktok"></i></a>
+                            </div>
+                        </div>
+
+                        <!-- Quick Links -->
+                        <div class="col-md-6">
+                            <h2>Liên Kết</h2>
+                            <a href="#">Điều Khoản Sử Dụng</a>
+                            <a href="#">Chính Sách Bảo Mật</a>
+                            <a href="#">Hướng Dẫn Đặt Hàng</a>
+                            <a href="#">Câu Hỏi Thường Gặp</a>
+                            <a href="#">Tuyển Dụng</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Newsletter -->
+                <div class="col-lg-5">
+                    <h2>Nhận Tin Khuyến Mãi</h2>
+                    <p>Đăng ký để nhận thông tin về các chương trình khuyến mãi và món ăn mới từ nhà hàng chúng tôi.</p>
+                    <div class="form">
+                        <input class="form-control mb-2" placeholder="Email của bạn">
+                        <button class="btn custom-btn">Đăng Ký</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copyright text-center">
+                <p>&copy; 2023 <a href="#" style="color: var(--accent-color)">Nhà Hàng Quê Hương</a>, Mọi quyền được bảo lưu.</p>
+                <p>Thiết kế bởi <a href="#" style="color: var(--accent-color)">Nhóm Ẩm Thực</a></p>
+            </div>
+        </div>
+    </footer>
+    <!-- /Footer -->
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/easing/easing.min.js"></script>
+    <script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Vietnamese confirmation dialogs
+            const forms = document.querySelectorAll("form[data-confirm]");
+            forms.forEach(form => {
+                form.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    const message = form.getAttribute("data-confirm");
+
+                    Swal.fire({
+                        title: 'Xác Nhận',
+                        text: message,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#8B4513',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Đồng Ý',
+                        cancelButtonText: 'Hủy Bỏ'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
+
+            // Smooth scrolling for anchor links
+            $('a[href*="#"]').on('click', function(e) {
+                e.preventDefault();
+                $('html, body').animate(
+                    { scrollTop: $($(this).attr('href')).offset().top - 70 },
+                    500,
+                    'linear'
+                );
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
